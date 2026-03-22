@@ -12,8 +12,7 @@ namespace eCommerce.Core.Validators
                 .EmailAddress().WithMessage("Invalid email format");
 
             RuleFor(temp => temp.password)
-                .NotEmpty().WithMessage("Password is required")
-                .MinimumLength(3).WithMessage("Password must be at least 3 characters long");
+                .NotEmpty().WithMessage("Password is required");
 
         }
 
