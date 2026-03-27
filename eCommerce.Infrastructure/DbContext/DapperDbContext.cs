@@ -1,19 +1,25 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Npgsql;
 using System.Data;
+using System.Data.Common;
 
 namespace eCommerce.Infrastructure.DbContext;
 
 public class DapperDbContext 
 {
-    private readonly IConfiguration configuration;
-    private readonly IDbConnection _Connection;
-    public DapperDbContext(IConfiguration config)
+    private readonly IConfiguration _configuration;
+    private readonly IDbConnection _connection;
+    public DapperDbContext(IConfiguration configuration)
     {
-        configuration = config;
-        string? connectionString = configuration.GetConnectionString("PostgresConnection");
-        //create new postgresql connection
-        _Connection = new NpgsqlConnection(connectionString);
+        _configuration = configuration;
+        string connectionStringTemplate = _configuration.GetConnectionString("PostgresConnection")!;
+        string connectionString = connectionStringTemplate
+          .Replace("$POSTGRES_HOST", Environment.GetEnvironmentVariable("POSTGRES_HOST"))
+          .Replace("$POSTGRES_PASSWORD", Environment.GetEnvironmentVariable("POSTGRES_PASSWORD"));
+
+        //Create a new NpgsqlConnection with the retrieved connection string
+        _connection = new NpgsqlConnection(connectionString);
     }
-    public IDbConnection DbConnection => _Connection;
+
+    public IDbConnection DbConnection => _connection;
 }
